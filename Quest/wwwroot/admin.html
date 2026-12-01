@@ -1,0 +1,191 @@
+﻿<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="admin_panel.ico" type="image/x-icon">
+    <title>Адмін Панель</title>
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+
+    <!-- Екран авторизації -->
+    <div id="loginOverlay" class="login-overlay">
+        <div class="login-box">
+            <h2>Вхід в Адмінку</h2>
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label>Логін</label>
+                    <input type="text" id="adminUsername" required style="width: 100%;">
+                </div>
+                <div class="form-group" style="margin-bottom: 25px;">
+                    <label>Пароль</label>
+                    <input type="password" id="adminPassword" required style="width: 100%;">
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%; padding: 12px; font-size: 16px;">Увійти</button>
+                <div id="loginError" style="color: var(--danger); margin-top: 15px; display: none; text-align: center; font-weight: 500;">
+                    Невірний логін або пароль!
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Бокове меню -->
+    <aside class="sidebar">
+        <div class="sidebar-header">АДМІН ПАНЕЛЬ</div>
+        <button class="nav-btn active" onclick="switchSection('levels', this)">Рівні</button>
+        <button class="nav-btn" onclick="switchSection('puzzles', this)">Питання</button>
+        <button class="nav-btn" id="btn-overview" onclick="switchSection('overview', this)">Структура рівнів</button>
+
+        <div style="margin-top: auto; padding-bottom: 20px;">
+            <button class="nav-btn" style="color: #ff6b6b; border-top: 1px solid #343a40; border-left: none; width: 100%; border-radius: 0;" onclick="logout()">
+                🚪 Вийти
+            </button>
+        </div>
+    </aside>
+
+    <!-- Головний контент -->
+    <main class="main-content">
+        <div id="alertBox"></div>
+
+        <!-- СЕКЦІЯ: РІВНІ -->
+        <div id="levels-section" class="section active">
+            <h2>Управління Рівнями</h2>
+
+            <div class="panel">
+                <form id="levelForm" onsubmit="saveLevel(event)">
+                    <input type="hidden" id="levelId">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Назва аудиторії</label>
+                            <input type="text" autocomplete="off" id="levelName" required placeholder="Напр.: Аудиторія 404">
+                        </div>
+                        <div class="form-group">
+                            <label>Всього місць (парти + пк)</label>
+                            <input type="number" autocomplete="off" id="levelDesks" required min="1" max="50" value="1">
+                        </div>
+                        <div class="form-group">
+                            <label>З них комп'ютерів</label>
+                            <input type="number" id="levelComps" required min="0" max="50" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Колір кімнати</label>
+                            <select id="levelColor" required>
+                                <option value="blue">Синя (Класична)</option>
+                                <option value="red">Червона</option>
+                                <option value="green">Зелена</option>
+                                <option value="purple">Фіолетова</option>
+                                <option value="grey">Сіра</option>
+                                <option value="black">Чорна</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button type="submit" class="btn-primary" id="levelBtn">Додати рівень</button>
+                        <button type="button" class="btn-secondary" onclick="resetLevelForm()" style="display: none;" id="levelCancelBtn">Скасувати</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="panel">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 50px;">ID</th>
+                            <th>Назва</th>
+                            <th>Парти</th>
+                            <th>Комп'ютери</th>
+                            <th>Колір</th>
+                            <th style="text-align: right; width: 120px;">Дії</th>
+                        </tr>
+                    </thead>
+                    <tbody id="levelsTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- СЕКЦІЯ: ЗАПИТАННЯ -->
+        <div id="puzzles-section" class="section">
+            <h2>Управління Завданнями</h2>
+
+            <div class="panel">
+                <form id="puzzleForm" onsubmit="savePuzzle(event)">
+                    <input type="hidden" id="puzzleId">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Рівень</label>
+                            <select id="puzzleLevelId" required>
+                                <option value="" disabled selected>-- Завантаження... --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Де сховати завдання?</label>
+                            <select id="puzzleObjectType" required>
+                                <option value="student-pc" selected>Парта студента</option>
+                                <option value="teacher-desk">Стіл викладача</option>
+                            </select>
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Текст завдання</label>
+                            <input type="text" autocomplete="off" id="puzzleQuestion" required placeholder="Введіть питання...">
+                        </div>
+                        <div class="form-group">
+                            <label>Варіант А</label>
+                            <input type="text" autocomplete="off" id="puzzleOptionA" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Варіант B</label>
+                            <input type="text" autocomplete="off" id="puzzleOptionB" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Варіант C</label>
+                            <input type="text" autocomplete="off" id="puzzleOptionC" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Правильна відповідь</label>
+                            <select id="puzzleCorrectOption" required>
+                                <option value="" disabled selected>-- Оберіть --</option>
+                                <option value="A">Варіант A</option>
+                                <option value="B">Варіант B</option>
+                                <option value="C">Варіант C</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button type="submit" class="btn-primary" id="puzzleBtn">Додати завдання</button>
+                        <button type="button" class="btn-secondary" onclick="resetPuzzleForm()" style="display: none;" id="puzzleCancelBtn">Скасувати</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="panel">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 50px;">ID</th>
+                            <th>Рівень</th>
+                            <th>Предмет</th>
+                            <th>Питання</th>
+                            <th>Правильна</th>
+                            <th style="text-align: right; width: 120px;">Дії</th>
+                        </tr>
+                    </thead>
+                    <tbody id="puzzlesTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- СЕКЦІЯ: ОГЛЯД СТРУКТУРИ -->
+        <div id="overview-section" class="section">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--border); padding-bottom: 10px; margin-bottom: 20px;">
+                <h2 style="border: none; margin: 0; padding: 0;">Структура Квесту</h2>
+                <button class="btn-primary" style="width: auto;" onclick="loadOverview()">↻ Оновити дані</button>
+            </div>
+            <div id="overviewContainer"></div>
+        </div>
+    </main>
+
+    <!-- Скрипт В КІНЦІ, щоб весь HTML встиг завантажитись -->
+    <script src="/js/admin.js"></script>
+</body>
+</html>

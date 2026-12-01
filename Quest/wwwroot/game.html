@@ -1,0 +1,88 @@
+﻿<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="quest.ico" type="image/x-icon">
+    <link rel="stylesheet" href="/css/game.css">
+    <script src="/js/game.js"></script>
+    <title>Quest</title>
+</head>
+
+<body>
+
+    <!-- вхід у сесію -->
+    <div class="container">
+        <div id="login-screen" class="start-container">
+            <h1>Quest</h1>
+            <p style="color: #6c757d; font-size: 22px;">Введи своє ім'я для початку гри</p>
+            <input type="text" id="username" autocomplete="off" placeholder="Твоє ім'я...">
+            <button class="btn-main" autocomplete="off" onclick="login()">Увійти</button>
+        </div>
+
+        <!-- вибір рівня -->
+        <div id="level-select-screen" class="start-container hidden">
+            <h1 id="welcome-title">Обери аудиторію</h1>
+            <p style="color: #6c757d; font-size: 18px;">Твій ігровий профіль активний</p>
+
+            <div id="levels-list" class="levels-list">
+            </div>
+            <button class="btn-main" style="background: #6c757d; margin-top: 20px;" onclick="logout()">Завершити гру
+                (Вихід)</button>
+        </div>
+
+        <!-- квест -->
+        <div id="game-screen" class="hidden" style="display: flex; flex-direction: column; height: 100%;">
+            <div class="status-bar">
+                <div id="level-title">Аудиторія</div>
+                <div style="display: flex; align-items: center; gap: 20px;">
+                    <div class="lives" id="lives-display">❤️❤️❤️</div>
+                    <button onclick="returnToMenu()"
+                        style="background: #6c757d; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 14px;">
+                        🚪
+                        Покинути рівень
+                    </button>
+                </div>
+            </div>
+
+            <div class="classroom" id="classroom-floor">
+                <div class="teacher-zone" id="teacher-zone"></div>
+                <div class="student-zone" id="student-zone"></div>
+            </div>
+        </div>
+
+        <!-- вікно програшу -->
+        <div id="game-over-screen" class="game-over-container hidden">
+            <h1 id="game-over-title" style="color: #ff4757; font-size: 60px;">Рівень не пройдено!</h1>
+            <p id="game-over-desc" style="font-size: 24px; color: #495057;">Ти допустив 3 помилки.</p>
+            <div style="display: flex; gap: 15px; margin-top: 20px;">
+                <button class="btn-main" style="background: #6c757d;" onclick="returnToMenu()">Повернутись в
+                    меню</button>
+            </div>
+        </div>
+
+        <!-- вікно для питаннь -->
+        <div id="question-modal" class="modal-overlay hidden">
+            <div class="modal-content">
+                <h2 id="modal-q" style="margin-top: 0;">Текст питання</h2>
+                <div class="options">
+                    <button class="option-btn" id="btn-a" onclick="submitAnswer('A')">A</button>
+                    <button class="option-btn" id="btn-b" onclick="submitAnswer('B')">B</button>
+                    <button class="option-btn" id="btn-c" onclick="submitAnswer('C')">C</button>
+                </div>
+                <button class="btn-main close-btn" onclick="closeModal()">Відійти від парти</button>
+            </div>
+        </div>
+
+        <div id="custom-alert-modal" class="modal-overlay hidden" style="z-index: 20;">
+            <div class="modal-content" style="max-width: 450px;">
+                <h2 id="custom-alert-title" style="margin-top: 0; color: var(--accent-color);">Повідомлення</h2>
+                <p id="custom-alert-message" style="font-size: 18px; margin-bottom: 30px; color: #495057;">Текст</p>
+                <div id="custom-alert-buttons" style="display: flex; gap: 15px; justify-content: center;"></div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

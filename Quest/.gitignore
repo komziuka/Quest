@@ -1,0 +1,7 @@
+bin/
+obj/
+.vs/
+*.user
+Quest.csproj.user
+
+appsettings.Development.json
