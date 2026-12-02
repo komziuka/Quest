@@ -11,7 +11,6 @@ window.onload = async () => {
     if (savedSession && savedUsername) {
         sessionId = savedSession;
         document.getElementById('welcome-title').innerText = `Привіт, ${savedUsername}!`;
-        // Одразу кидаємо в меню вибору рівнів, бо сесія вже є
         switchScreen('level-select-screen');
         await fetchLevelsForSelect();
     } else {
@@ -19,9 +18,7 @@ window.onload = async () => {
     }
 };
 
-// ==========================================
-// 1. СТВОРЕННЯ СЕСІЇ (ОДИН РАЗ ПРИ ВХОДІ)
-// ==========================================
+//створення сесії
 async function login() {
     const username = document.getElementById('username').value.trim();
     if (!username) return showCustomAlert("Введи своє ім'я!", "Помилка");
@@ -35,7 +32,7 @@ async function login() {
 
         if (response.ok) {
             const data = await response.json();
-            sessionId = data.sessionId; // Отримуємо ID нашої єдиної сесії
+            sessionId = data.sessionId;
 
             localStorage.setItem('questSessionId', sessionId);
             localStorage.setItem('questUsername', username);
@@ -51,12 +48,10 @@ async function login() {
     }
 }
 
-// ==========================================
-// 2. ЗАВАНТАЖЕННЯ СПИСКУ РІВНІВ
-// ==========================================
+// завантаження сесії
 async function fetchLevelsForSelect() {
     const listContainer = document.getElementById('levels-list');
-    if (!listContainer) return; // Запобіжник, якщо раптом елемента немає
+    if (!listContainer) return;
 
     listContainer.innerHTML = '<p style="color: #6c757d; font-size: 20px;">Завантаження кімнат...</p>';
 
@@ -86,9 +81,7 @@ async function fetchLevelsForSelect() {
     }
 }
 
-// ==========================================
-// 3. ЗМІНА РІВНЯ В МЕЖАХ ІСНУЮЧОЇ СЕСІЇ
-// ==========================================
+
 async function startGame(selectedLevelId) {
     if (!selectedLevelId || !sessionId) return showCustomAlert("Помилка вибору аудиторії!", "Помилка");
 
@@ -110,9 +103,6 @@ async function startGame(selectedLevelId) {
     }
 }
 
-// ==========================================
-// 4. ІГРОВИЙ ПРОЦЕС (ПИТАННЯ ТА ВІДПОВІДІ)
-// ==========================================
 async function loadPuzzles() {
     try {
         const response = await fetch(`/api/game/sessions/${sessionId}/puzzles`, { cache: 'no-store' });
@@ -174,9 +164,6 @@ async function submitAnswer(selectedOption) {
     }
 }
 
-// ==========================================
-// НАВІГАЦІЯ ТА UI
-// ==========================================
 function showCustomAlert(message, title = "Увага", type = "ok") {
     document.getElementById('custom-alert-title').innerText = title;
     document.getElementById('custom-alert-message').innerText = message;
@@ -195,7 +182,6 @@ function closeCustomAlert() {
 }
 
 function returnToMenu() {
-    // ВАЖЛИВО: Ми більше не видаляємо questSessionId, гравець залишається у своїй сесії
     mistakes = 0;
     solvedCount = 0;
     updateLives();
@@ -205,7 +191,6 @@ function returnToMenu() {
 }
 
 function logout() {
-    // Повне скидання гри, видаляємо сесію та ім'я
     localStorage.removeItem('questSessionId');
     localStorage.removeItem('questUsername');
     sessionId = null;
@@ -227,9 +212,7 @@ function switchScreen(screenId) {
     }
 }
 
-// ==========================================
-// ВІЗУАЛ АУДИТОРІЇ
-// ==========================================
+
 function renderClassroom() {
     const tZone = document.getElementById('teacher-zone');
     const sZone = document.getElementById('student-zone');
